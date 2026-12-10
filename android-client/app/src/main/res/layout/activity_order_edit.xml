@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/primary"
+        app:title="Заказ"
+        app:titleTextColor="@android:color/white"
+        app:navigationIcon="@drawable/ic_arrow_back" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <EditText android:id="@+id/orderNumber" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Номер заказа (пусто — сгенерирует сервер)" android:maxLength="40" android:inputType="textCapCharacters" android:importantForAutofill="no" />
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Клиент *" android:layout_marginTop="10dp" android:textColor="@color/muted" />
+            <Spinner android:id="@+id/client" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" />
+
+            <EditText android:id="@+id/pickupAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Адрес отправления *" android:maxLength="500" android:inputType="textPostalAddress|textMultiLine" android:importantForAutofill="no" android:layout_marginTop="6dp" />
+            <EditText android:id="@+id/deliveryAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Адрес доставки *" android:maxLength="500" android:inputType="textPostalAddress|textMultiLine" android:importantForAutofill="no" />
+            <EditText android:id="@+id/description" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Описание груза" android:maxLength="2000" android:inputType="textMultiLine|textCapSentences" android:importantForAutofill="no" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <EditText android:id="@+id/weight" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Вес, кг *" android:inputType="numberDecimal" android:importantForAutofill="no" />
+                <EditText android:id="@+id/price" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp" android:hint="Стоимость, ₽ *" android:inputType="numberDecimal" android:importantForAutofill="no" />
+            </LinearLayout>
+
+            <CheckBox android:id="@+id/fragile" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Хрупкий груз" android:layout_marginTop="4dp" />
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Статус" android:layout_marginTop="10dp" android:textColor="@color/muted" />
+            <Spinner android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" />
+            <TextView android:id="@+id/statusHint" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/muted" />
+
+            <EditText android:id="@+id/tags" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Теги через запятую (срочно, документы)" android:maxLength="1000" android:inputType="text" android:importantForAutofill="no" android:layout_marginTop="6dp" />
+
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="12sp" android:textColor="@color/muted"
+                android:text="Приоритет рассчитывается сервером: хрупкий +2, цена ≥ 1500 ₽ +2 (≥ 800 ₽ +1), вес ≥ 5 кг +1, посылка у курьера +1." />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/save"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Сохранить"
+                android:layout_marginTop="18dp" />
+
+            <ProgressBar
+                android:id="@+id/progress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

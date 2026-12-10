@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Служба доставки</string>
+    <string name="login">Войти</string>
+    <string name="email">Email</string>
+    <string name="password">Пароль</string>
+    <string name="orders">Заказы</string>
+    <string name="analytics">Аналитика</string>
+    <string name="clients">Клиенты</string>
+    <string name="users">Пользователи</string>
+    <string name="audit">Журнал аудита</string>
+    <string name="change_password">Сменить пароль</string>
+    <string name="logout">Выйти</string>
+    <string name="filter_help">\?</string>
+</resources>

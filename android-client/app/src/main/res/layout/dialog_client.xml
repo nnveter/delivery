@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <EditText android:id="@+id/clientName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="ФИО / название *" android:maxLength="150" android:inputType="textPersonName|textCapWords" android:importantForAutofill="no" />
+        <EditText android:id="@+id/clientPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Телефон * (+79991234567)" android:inputType="phone" android:maxLength="20" android:importantForAutofill="no" />
+        <EditText android:id="@+id/clientEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email" android:inputType="textEmailAddress" android:maxLength="150" android:importantForAutofill="no" />
+        <EditText android:id="@+id/clientAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Адрес *" android:inputType="textPostalAddress|textMultiLine" android:maxLength="500" android:importantForAutofill="no" />
+        <CheckBox android:id="@+id/clientActive" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Клиент активен" />
+        <TextView android:id="@+id/clientError" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/danger" android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

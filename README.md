@@ -8,7 +8,7 @@
 | КР №1 | Консольное приложение на Java + PostgreSQL (JDBC) | `src/`, `database/` |
 | КР №2 | Настольный JavaFX-клиент к базе КР №1 (JDBC) | `javafx-client/` |
 | КР №3 | Spring Boot REST API + web-интерфейс, PostgreSQL через Docker | `backend/` |
-| КР №4 | Android-клиент к REST API из КР №3 | — |
+| КР №4 | Android-клиент (Java) к REST API из КР №3 | `android-client/` |
 
 ## Структура репозитория
 
@@ -271,3 +271,68 @@ Stack trace клиенту не передаётся.
 | `SmartFilterParserTest` | разбор умного фильтра и защита от SQL-инъекций |
 | `PasswordPolicyTest` | политика паролей |
 | `ApiSecurityTest` | без токена — 401, единый формат ошибок |
+
+---
+
+## КР №4. Android-клиент
+
+Android-приложение на Java в `android-client/`. Работает только через REST API backend КР №3
+(к PostgreSQL напрямую не подключается). Сделано по образцу `android-client` из Student Hub.
+
+| Параметр | Значение |
+|---|---|
+| Пакет / applicationId | `org.example.delivery.android` (debug: `.debug`) |
+| AGP / Gradle | 8.13.2 / 8.13 |
+| compileSdk / targetSdk / minSdk | 37 (`android-37.0`) / 35 / 26, Java 17 |
+| Библиотеки | AppCompat, RecyclerView, SwipeRefreshLayout, Material, Retrofit 2.11, OkHttp 4.12, Gson |
+| API в debug | `http://10.0.2.2:8080/api/` (свойство `DELIVERY_DEBUG_API_URL`) |
+| API в release | только HTTPS (свойство `DELIVERY_API_URL`) |
+
+### Запуск
+
+1. Запустить backend КР №3 и проверить http://localhost:8080/actuator/health.
+2. Открыть `android-client/` в Android Studio, дождаться Gradle Sync.
+3. Запустить эмулятор и конфигурацию `app`. Физическое устройство: `adb reverse tcp:8080 tcp:8080`
+   и `-PDELIVERY_DEBUG_API_URL=http://127.0.0.1:8080/api/`.
+
+Сборка APK: `cd android-client && .\gradlew.bat assembleDebug` → `app/build/outputs/apk/debug/`.
+Тесты: `.\gradlew.bat testDebugUnitTest`.
+
+### Структура
+
+| Каталог | Назначение |
+|---|---|
+| `model/ApiModels` | DTO REST API (совпадают с record-классами backend) |
+| `net/DeliveryApi` | Retrofit-интерфейс всех endpoint'ов |
+| `net/AuthInterceptor` | Bearer access JWT + `X-Correlation-ID` |
+| `net/RefreshAuthenticator` | refresh после 401, повтор запроса один раз, синхронизация параллельных refresh |
+| `net/ApiErrorUtil` | единый JSON ошибок → понятный русский текст |
+| `security/` | access JWT только в памяти; refresh-токен шифруется AES/GCM ключом Android Keystore |
+| `ui/` | экраны: вход, меню, аналитика, заказы, карточка, форма, клиенты, пользователи, аудит |
+| `util/` | `OrderValidator`, `StatusRules`, `PhoneFormatter`, `PasswordValidator`, `UiText`, работа с файлами |
+
+### Экраны и роли
+
+| Экран | VIEWER | DISPATCHER | ADMIN |
+|---|---|---|---|
+| Аналитика (итоги, по клиентам / статусам / приоритету) | ✓ | ✓ | ✓ |
+| Заказы: умный фильтр, серверная пагинация и сортировка, обновление свайпом, экспорт CSV | ✓ | ✓ | ✓ |
+| Создание/изменение заказа, архив/восстановление, массовые операции, импорт CSV, комментарии | — | ✓ | ✓ |
+| Окончательное удаление архивного заказа | — | — | ✓ |
+| Клиенты: просмотр | ✓ | ✓ | ✓ |
+| Клиенты: создание, изменение, включение/отключение | — | — | ✓ |
+| Пользователи, журнал аудита | — | — | ✓ |
+
+Недоступные роли пункты не показываются; сервер всё равно проверяет права сам.
+Форма заказа предлагает только допустимые переходы статуса и передаёт `version` (конфликт → 409).
+CSV импортируется в два шага: предварительная проверка (корректные/ошибочные строки), затем подтверждение.
+
+### Unit-тесты (26)
+
+| Тест | Что проверяет |
+|---|---|
+| `PasswordValidatorTest` | правила пароля (как `PasswordPolicy` backend) |
+| `OrderValidatorTest` | валидатор формы заказа: обязательные поля, совпадение адресов, диапазоны веса/цены, теги |
+| `StatusRulesTest` | переходы статусов (как `DeliveryStatus.canTransitionTo`) |
+| `PhoneFormatterTest` | нормализация телефона клиента под правило backend |
+| `UiTextTest` | преобразование статусов, приоритетов, ролей, сумм и дат для UI |
