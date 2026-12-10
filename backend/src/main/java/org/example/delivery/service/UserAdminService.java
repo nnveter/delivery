@@ -59,10 +59,12 @@ public class UserAdminService {
         UserAccount user = new UserAccount(UUID.randomUUID(), email, request.displayName().trim(),
                 encoder.encode(request.temporaryPassword()), normalizeRoles(request.roles()));
         user.setPasswordChangeRequired(true);
-        users.save(user);
-        audit.record("USER_CREATED", "USER", user.getId(), "Создан пользователь " + email, Map.of("roles", user.getRoles()));
+        // id назначается заранее, поэтому Spring Data выполняет merge и возвращает другой
+        // (управляемый) экземпляр. Ответ строится по нему, чтобы клиент получил актуальную version.
+        UserAccount saved = users.save(user);
+        audit.record("USER_CREATED", "USER", saved.getId(), "Создан пользователь " + email, Map.of("roles", saved.getRoles()));
         users.flush();
-        return toResponse(user);
+        return toResponse(saved);
     }
 
     @Transactional
